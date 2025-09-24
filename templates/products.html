@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daftar Produk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>🌌 Galaxy Store</h1>
+  </header>
+
+  <div class="container">
+    <h2>Daftar Produk</h2>
+    <div id="productGrid" class="grid"></div>
+  </div>
+
+  <script>
+    async function loadProducts() {
+      let res = await fetch("/api/products");
+      let data = await res.json();
+
+      let grid = document.getElementById("productGrid");
+      grid.innerHTML = "";
+
+      data.forEach(p => {
+        let card = `
+          <div class="card">
+            <h3>${p.name}</h3>
+            <p>💲 Rp ${p.price.toLocaleString()}</p>
+            <p>📦 Stok: <span id="stock-${p.id}">${p.stock}</span></p>
+            <button onclick="buyProduct(${p.id}, '${p.name}', ${p.price}, ${p.stock})">Beli</button>
+          </div>
+        `;
+        grid.innerHTML += card;
+      });
+    }
+
+    async function buyProduct(id, name, price, stock) {
+      if (stock <= 0) {
+        alert(`❌ Stok ${name} habis!`);
+        return;
+      }
+
+      let newStock = stock - 1;
+      await fetch(`/api/products/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, price, stock: newStock })
+      });
+
+      alert(`✅ Kamu membeli 1 ${name} seharga Rp ${price.toLocaleString()}`);
+      loadProducts();
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

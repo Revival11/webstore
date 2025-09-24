@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>⚙️ Admin</h1>
+  </header>
+
+  <div class="container">
+    <h2>Tambah Produk</h2>
+    <form id="addForm" class="card form-card">
+      <input type="text" id="name" placeholder="Nama Produk" required>
+      <input type="number" id="price" placeholder="Harga" required>
+      <input type="number" id="stock" placeholder="Stok" required>
+      <button type="submit">Tambah</button>
+    </form>
+
+    <h2>Daftar Produk</h2>
+    <div id="adminGrid" class="grid"></div>
+  </div>
+
+  <script>
+    async function loadProducts() {
+      let res = await fetch("/api/products");
+      let data = await res.json();
+
+      let grid = document.getElementById("adminGrid");
+      grid.innerHTML = "";
+
+      data.forEach(p => {
+        let card = `
+          <div class="card">
+            <h3>${p.name}</h3>
+            <p>💲 Rp ${p.price.toLocaleString()}</p>
+            <p>📦 Stok: ${p.stock}</p>
+          </div>
+        `;
+        grid.innerHTML += card;
+      });
+    }
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let name = document.getElementById("name").value;
+      let price = parseFloat(document.getElementById("price").value);
+      let stock = parseInt(document.getElementById("stock").value);
+
+      await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, price, stock })
+      });
+
+      alert("✅ Produk berhasil ditambahkan!");
+      e.target.reset();
+      loadProducts();
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
